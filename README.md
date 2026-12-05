@@ -6,6 +6,13 @@ Software once a user adds `https://flatpak.zathu.net/zathu.flatpakrepo`. Install
 The OSTree repo is **not stored in git**. Each publish run mirrors the live Pages site, imports the new bundles, signs,
 prunes (keeps 3 commits per ref), and redeploys. The git repo holds only this tooling.
 
+## Apps
+
+| App | Source repo | Branches | Release tags |
+|---|---|---|---|
+| `net.zathu.majestictab` | `cgarst/MajesticTab` | `stable`, `canary` | `v*`, canary |
+| `net.zathu.mpakmanager` | `cgarst/MusicPackSpec` (`tools/mpak_manager`) | `stable` | `manager-v*` |
+
 ## One-time setup
 
 1. Create the signing key (no passphrase, CI needs it unattended) and keep the private half out of git:

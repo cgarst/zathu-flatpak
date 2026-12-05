@@ -43,7 +43,7 @@ jobs:
       - name: Only accept repos on the allowlist
         run: |
           case "$SOURCE_REPO" in
-            cgarst/MajesticTab) ;;   # add more projects here
+            cgarst/MajesticTab|cgarst/MusicPackSpec) ;;   # add more projects here
             *) echo "source repo $SOURCE_REPO is not allowed" >&2; exit 1 ;;
           esac
       - name: Download bundles

@@ -1,0 +1,10 @@
+[Flatpak Ref]
+Title=MPAK Manager
+Name=net.zathu.mpakmanager
+Branch=stable
+Url=https://flatpak.zathu.net/
+SuggestRemoteName=zathu
+IsRuntime=false
+Homepage=https://github.com/cgarst/MusicPackSpec
+RuntimeRepo=https://dl.flathub.org/repo/flathub.flatpakrepo
+GPGKey=@GPGKEY@
