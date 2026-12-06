@@ -1,7 +1,7 @@
 [Flatpak Ref]
-Title=MajesticTab (Canary)
+Title=MajesticTab (Alpha)
 Name=net.zathu.majestictab
-Branch=canary
+Branch=alpha
 Url=https://flatpak.zathu.net/
 SuggestRemoteName=zathu
 IsRuntime=false

@@ -10,7 +10,7 @@ prunes (keeps 3 commits per ref), and redeploys. The git repo holds only this to
 
 | App | Source repo | Branches | Release tags |
 |---|---|---|---|
-| `net.zathu.majestictab` | `cgarst/MajesticTab` | `stable`, `canary` | `v*`, canary |
+| `net.zathu.majestictab` | `cgarst/MajesticTab` | `stable`, `alpha` | `v*`, alpha |
 | `net.zathu.mpakmanager` | `cgarst/MusicPackSpec` (`tools/mpak_manager`) | `stable` | `manager-v*` |
 
 ## One-time setup
@@ -50,9 +50,9 @@ Or run the workflow by hand from the Actions tab. New projects must be added to 
 - Every project's Flatpak must ship a valid metainfo file and a stable app id; Discover builds its listing from the
   appstream data in the commits.
 - Bundles are imported onto whatever branch they were built with. MajesticTab uses two branches of the same app id:
-  `stable` and `canary`. Build with `flatpak-builder --default-branch=stable|canary` (or `flatpak build-bundle ... <app-id> <branch>`).
-  Install with `flatpak install zathu net.zathu.majestictab//stable` (or `//canary`), or use
-  `net.zathu.majestictab.flatpakref` / `net.zathu.majestictab.canary.flatpakref`. Only one branch should be installed at
+  `stable` and `alpha`. Build with `flatpak-builder --default-branch=stable|alpha` (or `flatpak build-bundle ... <app-id> <branch>`).
+  Install with `flatpak install zathu net.zathu.majestictab//stable` (or `//alpha`), or use
+  `net.zathu.majestictab.flatpakref` / `net.zathu.majestictab.alpha.flatpakref`. Only one branch should be installed at
   a time: they share the app id, data directory and exported `.desktop` file.
 - Prune depth is per ref, so each branch keeps its own last 3 commits.
 - Older installs were on `master`. That ref stays in the mirrored repo but no longer gets updates; those users must
