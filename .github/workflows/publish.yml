@@ -14,6 +14,11 @@ on:
       tag:
         description: Release tag
         required: true
+      force_mirror:
+        description: Re-mirror from live site instead of using cached OSTree repo
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -28,9 +33,6 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: https://flatpak.zathu.net/
     env:
       SOURCE_REPO: ${{ github.event.client_payload.source_repo || inputs.source_repo }}
       TAG: ${{ github.event.client_payload.tag || inputs.tag }}
@@ -60,13 +62,30 @@ jobs:
           export GNUPGHOME="$RUNNER_TEMP/gnupg"; mkdir -m 700 "$GNUPGHOME"
           printf '%s' "$KEY" | gpg --batch --import
           echo "GNUPGHOME=$GNUPGHOME" >> "$GITHUB_ENV"
+      - name: Restore OSTree repo cache
+        if: inputs.force_mirror != true
+        uses: actions/cache@v4
+        with:
+          path: repo
+          key: ostree-repo-${{ github.run_id }}
+          restore-keys: |
+            ostree-repo-
       - name: Build repo
         env:
           FLATPAK_GPG_KEY_ID: ${{ vars.FLATPAK_GPG_KEY_ID }}
+          FORCE_MIRROR: ${{ inputs.force_mirror == true }}
         run: scripts/publish.sh bundles/*.flatpak
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site
+
+  deploy:
+    needs: publish
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v4

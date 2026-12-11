@@ -17,16 +17,34 @@ LIVE_URL=${LIVE_URL:-https://flatpak.zathu.net}
 PRUNE_DEPTH=${PRUNE_DEPTH:-3}
 [ "$#" -gt 0 ] || { echo "no bundles given" >&2; exit 2; }
 
-rm -rf repo site
-ostree init --repo=repo --mode=archive
-
-# Mirror what is live now (first run: nothing is live yet, so start empty).
-if curl -fsSo /dev/null "$LIVE_URL/config"; then
-  ostree remote add --repo=repo --no-gpg-verify live "$LIVE_URL"
-  ostree pull --repo=repo --mirror live
-  ostree remote delete --repo=repo live
+rm -rf site
+if [ "${FORCE_MIRROR:-false}" != "true" ] && [ -d repo/objects ]; then
+  echo "using cached repo"
+  rm -rf repo/tmp repo/.lock
 else
-  echo "nothing live at $LIVE_URL yet, starting an empty repo"
+  rm -rf repo
+  ostree init --repo=repo --mode=archive
+
+  # Mirror what is live now (first run: nothing is live yet, so start empty).
+  if curl -fsSo /dev/null "$LIVE_URL/config"; then
+    ostree remote add --repo=repo --no-gpg-verify live "$LIVE_URL"
+    attempt=1
+    max_attempts=5
+    delay=15
+    until ostree pull --repo=repo --mirror live; do
+      if [ "$attempt" -ge "$max_attempts" ]; then
+        echo "ostree pull failed after $max_attempts attempts" >&2
+        exit 1
+      fi
+      echo "ostree pull failed (attempt $attempt/$max_attempts), retrying in ${delay}s..." >&2
+      sleep "$delay"
+      attempt=$((attempt + 1))
+      delay=$((delay * 2))
+    done
+    ostree remote delete --repo=repo live
+  else
+    echo "nothing live at $LIVE_URL yet, starting an empty repo"
+  fi
 fi
 
 for bundle in "$@"; do
