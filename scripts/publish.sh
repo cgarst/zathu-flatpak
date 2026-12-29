@@ -52,6 +52,15 @@ for bundle in "$@"; do
   flatpak build-import-bundle --gpg-sign="$FLATPAK_GPG_KEY_ID" --gpg-homedir="$GNUPGHOME" repo "$bundle"
 done
 
+# MajesticTab's stable releases are on FlatPark; only its alpha is served here. Drop its stable (and old master) refs,
+# including ones mirrored from the live site. The prune below removes their objects.
+ostree refs --repo=repo |
+  { grep -E '^(app|runtime)/net\.zathu\.majestictab(\.[A-Za-z]+)?/[^/]+/(stable|master)$' || true; } |
+  while read -r ref; do
+    echo "removing $ref"
+    ostree refs --repo=repo --delete "$ref"
+  done
+
 # Rebuilds the appstream branches (what KDE Discover lists), the signed summary, and static deltas.
 flatpak build-update-repo \
   --gpg-sign="$FLATPAK_GPG_KEY_ID" --gpg-homedir="$GNUPGHOME" \

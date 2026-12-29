@@ -10,7 +10,7 @@ prunes (keeps 3 commits per ref), and redeploys. The git repo holds only this to
 
 | App | Source repo | Branches | Release tags |
 |---|---|---|---|
-| `net.zathu.majestictab` | `cgarst/MajesticTab` | `stable`, `alpha` | `v*`, alpha |
+| `net.zathu.majestictab` | `cgarst/MajesticTab` | `alpha` (stable is on [FlatPark](https://flatpark.org/apps/net.zathu.majestictab/)) | `alpha-*` |
 | `net.zathu.mpakmanager` | `cgarst/MusicPackSpec` (`tools/mpak_manager`) | `stable` | `manager-v*` |
 
 ## One-time setup
@@ -49,14 +49,11 @@ Or run the workflow by hand from the Actions tab. New projects must be added to 
 
 - Every project's Flatpak must ship a valid metainfo file and a stable app id; Discover builds its listing from the
   appstream data in the commits.
-- Bundles are imported onto whatever branch they were built with. MajesticTab uses two branches of the same app id:
-  `stable` and `alpha`. Build with `flatpak-builder --default-branch=stable|alpha` (or `flatpak build-bundle ... <app-id> <branch>`).
-  Install with `flatpak install zathu net.zathu.majestictab//stable` (or `//alpha`), or use
-  `net.zathu.majestictab.flatpakref` / `net.zathu.majestictab.alpha.flatpakref`. Only one branch should be installed at
-  a time: they share the app id, data directory and exported `.desktop` file.
+- Bundles are imported onto whatever branch they were built with. MajesticTab is served on `alpha` only: install with
+  `flatpak install zathu net.zathu.majestictab//alpha` or `net.zathu.majestictab.alpha.flatpakref`. `publish.sh` removes
+  any MajesticTab `stable` or `master` ref. Don't install the alpha beside the FlatPark build: they share the app id,
+  data directory and exported `.desktop` file.
 - Prune depth is per ref, so each branch keeps its own last 3 commits.
-- Older installs were on `master`. That ref stays in the mirrored repo but no longer gets updates; those users must
-  reinstall from the `stable` ref.
 - Runtimes (GNOME) come from Flathub: `RuntimeRepo` in the `.flatpakrepo` makes Flatpak add it if missing.
 - Pages limits: 1 GB site, 100 GB/month soft bandwidth. If the repo outgrows that, move the data to a bucket and keep
   the same URL.
